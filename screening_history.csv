@@ -1,0 +1,6 @@
+timestamp,name,age,gender,bp,cholesterol,bmi,smoking,risk_pct,risk_level,heart_age
+2026-11-17 15:30,Demo Patient,20,Male,110,250,25.0,Yes,29.2,Low Risk,29
+2026-11-17 16:03,Aarav Mehta,29,Male,115,172,22.4,No,1.7,Low Risk,25
+2026-11-20 15:11,Suresh Yadav,58,Male,165,285,32.5,Yes,100.0,High Risk,85
+2026-11-20 16:19,Rohit Khanna,46,Male,138,228,27.8,No,47.5,Moderate Risk,51
+2026-12-01 16:02,Rohit Khanna,46,Male,138,228,27.8,No,47.5,Moderate Risk,51

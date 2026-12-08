@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+    <div class="report-header">
+        <div>
+            <h2>🕒 Patient Screening History Log</h2>
+            <p class="subtitle">All patient assessments run on the Risk Checker are automatically stored and analyzed via Pandas.</p>
+        </div>
+        {% if records %}
+        <form method="POST" action="{{ url_for('clear_history') }}">
+            <button type="submit" class="btn-print" style="background:#dc2626;">🗑️ Clear History</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="hero-stats-grid" style="margin-bottom: 20px;">
+        <div class="stat-card"><h3>{{ stats.total }}</h3><p>Total Assessments Logged</p></div>
+        <div class="stat-card"><h3>{{ stats.high_risk }}</h3><p>High-Risk Alerts</p></div>
+        <div class="stat-card"><h3>{{ stats.avg_age }} Yrs</h3><p>Average Patient Age</p></div>
+    </div>
+
+    {% if records %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th><th>Patient Name</th><th>Age / Gender</th><th>BP</th><th>Cholesterol</th><th>BMI</th><th>Smoking</th><th>Heart Age</th><th>Risk Score</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in records %}
+                <tr>
+                    <td>{{ rec.timestamp }}</td>
+                    <td><strong>{{ rec.name }}</strong></td>
+                    <td>{{ rec.age }}y / {{ rec.gender }}</td>
+                    <td>{{ rec.bp }}</td>
+                    <td>{{ rec.cholesterol }}</td>
+                    <td>{{ rec.bmi }}</td>
+                    <td>{{ rec.smoking }}</td>
+                    <td><strong>{{ rec.heart_age }} Yrs</strong></td>
+                    <td><strong>{{ rec.risk_pct }}%</strong></td>
+                    <td>
+                        <span class="status-pill {% if rec.risk_level == 'High Risk' %}high{% elif rec.risk_level == 'Moderate Risk' %}moderate{% else %}low{% endif %}">
+                            {{ rec.risk_level }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No Screening Logs Yet</h3>
+        <p>Jab aap <strong>Risk Checker</strong> page par kisi patient ka test karenge, toh uska record apne aap yahan save ho jayega.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

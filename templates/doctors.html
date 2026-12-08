@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card" style="margin-bottom: 24px;">
+    <div class="report-header">
+        <div>
+            <h2>👨‍⚕️ Doctor Recommendation Portal</h2>
+            <p class="subtitle">Find recommended cardiac &amp; metabolic specialists matched to your AI risk profile.</p>
+        </div>
+    </div>
+
+    {% if booking_msg %}
+    <div class="advice-banner low">✅ {{ booking_msg }}</div>
+    {% endif %}
+
+    <!-- FILTER BAR -->
+    <form method="GET" action="{{ url_for('doctors') }}" style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="form-group" style="min-width: 220px;">
+            <label>Filter by Specialty</label>
+            <select name="specialty">
+                {% for spec in specialties %}
+                <option value="{{ spec }}" {% if selected_specialty == spec %}selected{% endif %}>{{ spec }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group" style="min-width: 200px;">
+            <label>Filter by AI Risk Level</label>
+            <select name="risk">
+                <option value="All" {% if selected_risk == 'All' %}selected{% endif %}>All Risk Levels</option>
+                <option value="High Risk" {% if selected_risk == 'High Risk' %}selected{% endif %}>High Risk</option>
+                <option value="Moderate Risk" {% if selected_risk == 'Moderate Risk' %}selected{% endif %}>Moderate Risk</option>
+                <option value="Low Risk" {% if selected_risk == 'Low Risk' %}selected{% endif %}>Low Risk</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary" style="height:40px;">Apply Filters</button>
+    </form>
+</div>
+
+<!-- DOCTOR CARDS GRID -->
+<div class="bento-grid">
+    {% for doc in doctors %}
+    <div class="card">
+        <div class="report-header" style="margin-bottom: 8px;">
+            <div>
+                <h3 style="margin-bottom:2px;">{{ doc.name }}</h3>
+                <span style="color:#e11d48; font-weight:700; font-size:0.86rem;">{{ doc.specialty }}</span>
+            </div>
+            <span class="status-pill low">⭐ {{ doc.rating }}</span>
+        </div>
+
+        <p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">
+            🏥 <strong>{{ doc.hospital }}</strong><br>
+            🩺 Experience: {{ doc.experience }} &nbsp;|&nbsp; 💻 {{ doc.mode }} &nbsp;|&nbsp; 💰 Fee: <strong>{{ doc.fee }}</strong>
+        </p>
+
+        <div style="margin-bottom:14px;">
+            <span class="status-pill {% if doc.best_for == 'High Risk' %}high{% elif doc.best_for == 'Moderate Risk' %}moderate{% else %}low{% endif %}">
+                Recommended for: {{ doc.best_for }}
+            </span>
+        </div>
+
+        <!-- QUICK BOOKING FORM -->
+        <form method="POST" action="{{ url_for('doctors') }}" style="display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:12px;">
+            <input type="hidden" name="doctor_name" value="{{ doc.name }}">
+            <input type="text" name="patient_name" placeholder="Your Name" required style="flex:1; padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem;">
+            <input type="date" name="pref_date" required style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.84rem;">
+            <button type="submit" class="btn-primary" style="padding:7px 14px; font-size:0.84rem;">Book Slot</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="disclaimer" style="margin-top:24px;">
+    <strong>Note:</strong> This Doctor Recommendation Portal uses sample specialist data for academic demonstration. Always verify hospital credentials before booking real medical consultations.
+</div>
+
+{% endblock %}

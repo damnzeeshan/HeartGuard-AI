@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+    <div class="report-header">
+        <div>
+            <h2>📂 Hospital &amp; Health Camp Batch CSV Screener</h2>
+            <p class="subtitle">Upload a CSV file containing multiple patient records to evaluate cardiac risk in bulk using Pandas.</p>
+        </div>
+        <a href="{{ url_for('download_sample_csv') }}" class="btn-secondary">⬇️ Download Sample CSV</a>
+    </div>
+
+    {% if error %}
+    <div class="advice-banner high">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" class="upload-box">
+        <input type="file" name="csv_file" accept=".csv" required>
+        <button type="submit" class="btn-primary">⚡ Upload &amp; Run Bulk AI Screening</button>
+    </form>
+</div>
+
+{% if summary %}
+<div class="hero-stats-grid" style="margin-top: 22px;">
+    <div class="stat-card"><h3>{{ summary.total }}</h3><p>Total Patients Screened</p></div>
+    <div class="stat-card" style="border-color:#ef4444;"><h3>{{ summary.high }}</h3><p>High Risk Cases</p></div>
+    <div class="stat-card" style="border-color:#f59e0b;"><h3>{{ summary.moderate }}</h3><p>Moderate Risk Cases</p></div>
+    <div class="stat-card" style="border-color:#10b981;"><h3>{{ summary.low }}</h3><p>Low Risk Cases</p></div>
+</div>
+
+<div class="card" style="margin-top: 22px;">
+    <h3>📋 Batch Screening Results</h3>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient Name</th><th>Age</th><th>BP</th><th>Cholesterol</th><th>Blood Sugar</th><th>BMI</th><th>Smoking</th><th>Predicted Risk</th><th>Classification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in batch_results %}
+                <tr>
+                    <td><strong>{{ r.name }}</strong></td>
+                    <td>{{ r.age }}</td>
+                    <td>{{ r.bp }} mm Hg</td>
+                    <td>{{ r.cholesterol }} mg/dL</td>
+                    <td>{{ r.blood_sugar }} mg/dL</td>
+                    <td>{{ r.bmi }}</td>
+                    <td>{{ 'Smoker' if r.smoking == 1 else 'No' }}</td>
+                    <td><strong>{{ r.risk_pct }}%</strong></td>
+                    <td>
+                        <span class="status-pill {% if r.status == 'High Risk' %}high{% elif r.status == 'Moderate Risk' %}moderate{% else %}low{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

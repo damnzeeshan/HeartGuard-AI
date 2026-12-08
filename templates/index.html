@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="main-grid">
+    <!-- LEFT COLUMN: HEALTH INPUT FORM & DEMO PRESETS -->
+    <section class="card no-print">
+        <h2>1. Quick Demo Profiles (Viva Mode)</h2>
+        <p class="subtitle">Click any preset below to auto-fill realistic patient data instantly:</p>
+        
+        <div class="preset-buttons">
+            <button type="button" class="btn-preset" onclick="fillPreset('Aarav Mehta', 29, 1, 115, 172, 68, 88, 22.4, 0, 2)">
+                🟢 Healthy Athlete
+            </button>
+            <button type="button" class="btn-preset" onclick="fillPreset('Rohit Khanna', 46, 1, 138, 228, 84, 118, 27.8, 0, 1)">
+                🟡 Stressed Executive
+            </button>
+            <button type="button" class="btn-preset" onclick="fillPreset('Suresh Yadav', 58, 1, 165, 285, 96, 160, 32.5, 1, 0)">
+                🔴 Critical Smoker
+            </button>
+        </div>
+
+        <hr class="divider">
+
+        <h2>2. Enter Patient Vitals</h2>
+        <form method="POST" action="{{ url_for('predict') }}">
+            <div class="form-grid">
+                <div class="form-group full-width">
+                    <label>Patient Name / ID</label>
+                    <input type="text" id="patient_name" name="patient_name" placeholder="e.g. Rahul Sharma" value="{{ result.patient_name if result else 'Demo Patient' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Age (Years)</label>
+                    <input type="number" id="age" name="age" min="18" max="100" value="{{ result.user_input.age if result else 45 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="1">Male</option>
+                        <option value="0">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Resting BP (mm Hg)</label>
+                    <input type="number" id="bp" name="bp" min="80" max="220" value="{{ result.user_input.bp if result else 130 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Cholesterol (mg/dL)</label>
+                    <input type="number" id="cholesterol" name="cholesterol" min="100" max="400" value="{{ result.user_input.cholesterol if result else 210 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Heart Rate (bpm)</label>
+                    <input type="number" id="heart_rate" name="heart_rate" min="50" max="200" value="{{ result.user_input.heart_rate if result else 78 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Fasting Blood Sugar (mg/dL)</label>
+                    <input type="number" id="blood_sugar" name="blood_sugar" min="60" max="300" value="{{ result.user_input.blood_sugar if result else 105 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>BMI (kg/m²)</label>
+                    <input type="number" step="0.1" id="bmi" name="bmi" min="14" max="50" value="{{ result.user_input.bmi if result else 25.5 }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Smoking Habit</label>
+                    <select id="smoking" name="smoking" required>
+                        <option value="0">No (Non-Smoker)</option>
+                        <option value="1">Yes (Smoker)</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Physical Activity Level</label>
+                    <select id="activity" name="activity" required>
+                        <option value="2">High (Regular Exercise / Active)</option>
+                        <option value="1">Moderate (Light Walk / Occasional)</option>
+                        <option value="0">Low (Sedentary / Desk Job)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">⚡ Run AI Cardiac Diagnostics</button>
+        </form>
+    </section>
+
+    <!-- RIGHT COLUMN: AI REPORT -->
+    <section class="card">
+        <div class="report-header">
+            <h2>AI Diagnostic Report {% if result %}for {{ result.patient_name }}{% endif %}</h2>
+            {% if result %}
+            <button onclick="window.print()" class="btn-print no-print">🖨️ Print PDF</button>
+            {% endif %}
+        </div>
+
+        {% if result %}
+            <div class="top-stats-grid">
+                <div class="result-box {{ result.badge_class }}">
+                    <span class="risk-label">{{ result.level }}</span>
+                    <h3 class="risk-score">{{ result.percentage }}%</h3>
+                    <p class="stat-sub">Predicted Heart Disease Risk</p>
+                </div>
+
+                <div class="heart-age-box">
+                    <span class="age-tag">🧬 BIOLOGICAL HEART AGE</span>
+                    <h3 class="heart-age-num">{{ result.heart_age }} <small>Yrs</small></h3>
+                    <p class="stat-sub">
+                        Actual Age: <strong>{{ result.actual_age }} Yrs</strong>
+                        {% if result.age_diff > 0 %}
+                            <span class="bad-diff">(+{{ result.age_diff }} Yrs Older)</span>
+                        {% else %}
+                            <span class="good-diff">({{ result.age_diff }} Yrs Younger!)</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <p class="advice-banner {{ result.badge_class }}">{{ result.advice }}</p>
+
+            {% if result.risk_drop > 5 %}
+            <div class="simulator-box">
+                <h4>🔮 "What-If" AI Recovery Simulator</h4>
+                <p>Agar aap <strong>Smoking band karein, Regular Exercise karein</strong> aur BP/Cholesterol normal range mein le aayein, toh aapka risk <strong>{{ result.percentage }}%</strong> se ghat kar sirf <strong>{{ result.optimized_risk }}%</strong> reh jayega! <span class="drop-badge">(-{{ result.risk_drop }}% Risk Reduction)</span></p>
+            </div>
+            {% endif %}
+
+            <h3 class="section-title">📊 Factor Influence &amp; Healthy Benchmark</h3>
+            <div class="charts-container">
+                {% for factor in result.factors %}
+                <div class="chart-item">
+                    <div class="chart-info">
+                        <div>
+                            <strong>{{ factor.name }}</strong>
+                            <small class="ideal-tag">(Ideal: {{ factor.healthy }})</small>
+                        </div>
+                        <span class="val-badge">{{ factor.value }} • {{ factor.impact }}% Impact</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill {% if factor.impact > 65 %}bar-high{% elif factor.impact > 40 %}bar-mod{% else %}bar-low{% endif %}" 
+                             style="width: {{ factor.impact }}%;">
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h3 class="section-title">🩺 Personalized AI Lifestyle Prescription</h3>
+            <div style="margin-top: 16px; text-align: center;">
+    <a href="{{ url_for('doctors', risk=result.level) }}" class="btn-primary">
+        👨‍⚕️ View Recommended Specialists for {{ result.level }} &rarr;
+    </a>
+</div>
+            <ul class="action-list">
+                {% for tip in result.action_plan %}
+                <li>{{ tip }}</li>
+                {% endfor %}
+            </ul>
+
+        {% else %}
+            <div class="empty-state">
+                <h3>👋 Ready for Patient Screening</h3>
+                <p>Left side par <strong>Quick Demo Profiles</strong> select karein ya patient details daal kar <strong>"Run AI Cardiac Diagnostics"</strong> par click karein. Har report automatically <strong>History</strong> page mein save ho jayegi.</p>
+            </div>
+        {% endif %}
+
+        <div class="disclaimer">
+            <strong>Medical Disclaimer:</strong> HeartGuard AI is an educational awareness tool powered by Machine Learning and Pandas. It is not a replacement for clinical diagnosis.
+        </div>
+    </section>
+</div>
+
+<script>
+    function fillPreset(name, age, gender, bp, chol, hr, sugar, bmi, smoke, act) {
+        document.getElementById('patient_name').value = name;
+        document.getElementById('age').value = age;
+        document.getElementById('gender').value = gender;
+        document.getElementById('bp').value = bp;
+        document.getElementById('cholesterol').value = chol;
+        document.getElementById('heart_rate').value = hr;
+        document.getElementById('blood_sugar').value = sugar;
+        document.getElementById('bmi').value = bmi;
+        document.getElementById('smoking').value = smoke;
+        document.getElementById('activity').value = act;
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartGuard AI – Clinical Risk Intelligence Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="navbar no-print">
+        <div class="container nav-flex">
+            <a href="{{ url_for('home') }}" class="brand-logo">
+                <span class="logo-mark">♥</span>
+                <div class="logo-text">
+                    HeartGuard <span>AI</span>
+                    <small>CLINICAL DECISION SUPPORT</small>
+                </div>
+            </a>
+
+            <nav class="nav-links">
+                <a href="{{ url_for('doctors') }}" class="{% if request.path == '/doctors' %}active{% endif %}">Find Doctors</a>
+                <a href="{{ url_for('home') }}" class="{% if request.path == '/' %}active{% endif %}">Overview</a>
+                <a href="{{ url_for('predict') }}" class="{% if request.path == '/predict' %}active{% endif %}">Risk Analyzer</a>
+                <a href="{{ url_for('analytics') }}" class="{% if request.path == '/analytics' %}active{% endif %}">Pandas EDA</a>
+                <a href="{{ url_for('batch') }}" class="{% if request.path == '/batch' %}active{% endif %}">Batch Screening</a>
+                <a href="{{ url_for('history') }}" class="{% if request.path == '/history' %}active{% endif %}">Patient Logs</a>
+                <a href="{{ url_for('guide') }}" class="{% if request.path == '/guide' %}active{% endif %}">Clinical Guide</a>
+            </nav>
+
+            <div class="nav-cta">
+                <a href="{{ url_for('predict') }}" class="btn-nav">Run Diagnostics &rarr;</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer no-print">
+        <div class="container footer-grid">
+            <div>
+                <strong>HeartGuard AI – AI-Based Heart Disease Risk Checker</strong>
+                <p>BCA Vth Semester Major Project | School of Computer Applications, JECRC University, Jaipur</p>
+            </div>
+            <div class="footer-right">
+                <p><strong>Developers:</strong> Mohammad Zeeshan Quraishi (24BCAN0070) &amp; Faisal Khan (24BCAN0113)</p>
+                <p><strong>Supervisor:</strong> Ms. Sanjana Purohit | Session: July–December 2026</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

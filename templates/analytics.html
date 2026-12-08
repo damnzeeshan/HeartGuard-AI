@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-title-bar">
+    <div>
+        <h2>📊 Pandas Exploratory Data Analysis (EDA) &amp; Model Insights</h2>
+        <p class="subtitle">Live statistical breakdown of {{ total_rows }} clinical records processed via Python Pandas &amp; Scikit-Learn (Test Accuracy: {{ accuracy }}%).</p>
+    </div>
+</div>
+
+<div class="main-grid">
+    <!-- ML FEATURE IMPORTANCE -->
+    <section class="card">
+        <h3>🧠 Random Forest Feature Importance Weights</h3>
+        <p class="subtitle">Which parameters carry the highest weight inside our trained Machine Learning model:</p>
+        <div class="charts-container">
+            {% for item in feat_imp %}
+            <div class="chart-item">
+                <div class="chart-info">
+                    <strong>{{ item.name }}</strong>
+                    <span class="val-badge">{{ item.weight }}% Weight</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill bar-mod" style="width: {{ item.weight * 3.5 }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- AGE GROUP RISK DISTRIBUTION -->
+    <section class="card">
+        <h3>📈 Heart Disease Prevalence by Age Group</h3>
+        <p class="subtitle">Percentage of high-risk cases across age brackets (computed via <code>pandas.cut</code> &amp; <code>groupby</code>):</p>
+        <div class="charts-container">
+            {% for age_grp, pct in age_stats.items() %}
+            <div class="chart-item">
+                <div class="chart-info">
+                    <strong>{{ age_grp }}</strong>
+                    <span class="val-badge">{{ pct }}% High-Risk Rate</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill {% if pct > 50 %}bar-high{% else %}bar-low{% endif %}" style="width: {{ pct }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h3 class="section-title" style="margin-top:24px;">⚖️ Healthy vs. High-Risk Cohort Averages</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Healthy Group Avg</th>
+                    <th>High-Risk Group Avg</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Age (Years)</td><td>{{ healthy.age }}</td><td><strong>{{ risk.age }}</strong></td></tr>
+                <tr><td>Resting BP (mm Hg)</td><td>{{ healthy.bp }}</td><td><strong>{{ risk.bp }}</strong></td></tr>
+                <tr><td>Cholesterol (mg/dL)</td><td>{{ healthy.cholesterol }}</td><td><strong>{{ risk.cholesterol }}</strong></td></tr>
+                <tr><td>Fasting Blood Sugar</td><td>{{ healthy.blood_sugar }}</td><td><strong>{{ risk.blood_sugar }}</strong></td></tr>
+                <tr><td>BMI (kg/m²)</td><td>{{ healthy.bmi }}</td><td><strong>{{ risk.bmi }}</strong></td></tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<section class="card" style="margin-top: 24px;">
+    <h3>🗂️ Live Pandas DataFrame Preview (Top 8 Rows)</h3>
+    <p class="subtitle">Output of <code>dataset_df.head(8)</code> showing structured training records:</p>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Age</th><th>Gender</th><th>BP</th><th>Cholesterol</th><th>Heart Rate</th><th>Blood Sugar</th><th>BMI</th><th>Smoking</th><th>Activity</th><th>Target</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sample_rows %}
+                <tr>
+                    <td>{{ row.age }}</td>
+                    <td>{{ 'Male' if row.gender == 1 else 'Female' }}</td>
+                    <td>{{ row.bp }}</td>
+                    <td>{{ row.cholesterol }}</td>
+                    <td>{{ row.heart_rate }}</td>
+                    <td>{{ row.blood_sugar }}</td>
+                    <td>{{ row.bmi }}</td>
+                    <td>{{ 'Yes' if row.smoking == 1 else 'No' }}</td>
+                    <td>{{ row.activity }}</td>
+                    <td>
+                        <span class="status-pill {{ 'high' if row.target == 1 else 'low' }}">
+                            {{ 'At Risk (1)' if row.target == 1 else 'Healthy (0)' }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

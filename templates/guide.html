@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="main-grid">
+    <section class="card">
+        <h2>📘 Standard Clinical Reference Ranges</h2>
+        <p class="subtitle">Healthy baseline thresholds used to benchmark cardiac risk parameters:</p>
+        <table class="data-table">
+            <thead>
+                <tr><th>Parameter</th><th>Optimal / Normal</th><th>Elevated / High Risk</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Resting Blood Pressure</strong></td><td>90 – 120 mm Hg</td><td>&gt; 135 mm Hg (Hypertension)</td></tr>
+                <tr><td><strong>Total Cholesterol</strong></td><td>&lt; 200 mg/dL</td><td>&gt; 240 mg/dL (High Lipid Risk)</td></tr>
+                <tr><td><strong>Fasting Blood Sugar</strong></td><td>70 – 100 mg/dL</td><td>&gt; 126 mg/dL (Diabetic Range)</td></tr>
+                <tr><td><strong>Body Mass Index (BMI)</strong></td><td>18.5 – 24.9 kg/m²</td><td>&gt; 28.0 kg/m² (Obesity Load)</td></tr>
+                <tr><td><strong>Resting Heart Rate</strong></td><td>60 – 90 bpm</td><td>&gt; 100 bpm (Tachycardia)</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2>🎓 About the Project &amp; Development Team</h2>
+        <p class="subtitle">BCA Vth Semester Major Project – School of Computer Applications, JECRC University, Jaipur</p>
+        
+        <div class="team-box">
+            <h4>👨‍💻 Mohammad Zeeshan Quraishi (24BCAN0070)</h4>
+            <p><strong>Role:</strong> Backend Architecture, Python Flask Routing, Pandas EDA Pipeline &amp; Random Forest Model Integration.</p>
+        </div>
+
+        <div class="team-box" style="margin-top:12px;">
+            <h4>👨‍💻 Faisal Khan (24BCAN0113)</h4>
+            <p><strong>Role:</strong> Frontend UI/UX Architecture (HTML5/CSS3), Multi-Page Dashboard Design, Visual Charts &amp; System Testing.</p>
+        </div>
+
+        <div class="team-box" style="margin-top:12px; border-left-color:#10b981;">
+            <h4>👩‍🏫 Project Supervisor: Ms. Sanjana Purohit</h4>
+            <p>Faculty Guide, School of Computer Applications, JECRC University, Jaipur (Session: July–December 2026).</p>
+        </div>
+    </section>
+</div>
+
+{% endblock %}
